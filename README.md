@@ -58,9 +58,9 @@ node --test scripts/scrapeToday.test.js
 ### Tạo lại lịch sử (không ghi đè dữ liệu công khai)
 
 ```bash
-node scripts/rebuildHistory.js 19-12-2026 candidate.json
+node scripts/rebuildHistory.js 19-12-2026 candidate.json /tmp/power-cache
 ```
-Thay ngày ví dụ bằng ngày quay đã công bố mới nhất. Script kiểm tra mã kỳ quay liên tục, các kỳ trùng giữa trang và ngày quay thực tế; chỉ ghi file mới nếu mọi kiểm tra đều đạt. So sánh bản đề xuất với dữ liệu cũ trước khi thay thế. Tác vụ hằng ngày sử dụng kỳ hoàn chỉnh mới nhất theo ngày quay thực tế (không đổi ngày nếu chạy trễ); kỳ đã tồn tại không được ghi thêm.
+Thay ngày ví dụ bằng ngày quay đã công bố mới nhất. Script kiểm tra mã kỳ quay liên tục, các kỳ trùng giữa trang và ngày quay thực tế; chỉ ghi file mới nếu mọi kiểm tra đều đạt. Thư mục cache tùy chọn giúp chạy lại nếu mất kết nối. Nếu kho lưu trữ thiếu số liệu, chỉ cho phép bổ sung từ nguồn độc lập đã kiểm chứng trong `scripts/archiveCorrections.json`; thiếu dữ liệu chưa đối chiếu sẽ dừng rebuild. So sánh bản đề xuất với dữ liệu cũ trước khi thay thế. Tác vụ hằng ngày sử dụng kỳ hoàn chỉnh mới nhất theo ngày quay thực tế (không đổi ngày nếu chạy trễ); kỳ đã tồn tại không được ghi thêm.
 
 
 🤖 GitHub Actions

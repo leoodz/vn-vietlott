@@ -20,7 +20,7 @@ function validSlug(slug) {
   return date.getUTCFullYear() === y && date.getUTCMonth() === m-1 && date.getUTCDate() === d;
 }
 
-function parseDraws(html) {
+function parseDraws(html, {allowIncomplete=false}={}) {
   const $ = cheerio.load(html);
   const draws = [];
   const seenIds = new Set(), seenDates = new Set();
@@ -43,14 +43,16 @@ function parseDraws(html) {
       const counts = rows.find('td[id^="DT6X55_S"]');
       const amounts = rows.find('td.giai_thuong_gia_tri b');
       const countText = counts.text().trim(), amount = amounts.text().trim();
-      if (counts.length !== 1 || amounts.length !== 1 ||
-          !/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(countText) ||
-          !/^(?:\d+|\d{1,3}(?:,\d{3})+)đ$/.test(amount)) throw new Error(`Invalid ${label} payout for ${id}`);
-      const count = Number(countText.replace(/,/g,''));
-      if (!Number.isSafeInteger(count) || count < 0) throw new Error(`Invalid count for ${id}`);
-      const amountValue = Number(amount.slice(0,-1).replace(/,/g,''));
-      if (!Number.isSafeInteger(amountValue) || amountValue < 0) throw new Error(`Invalid amount for ${id}`);
-      prizes[key] = {count, amount: amountValue.toLocaleString('en-US')+'đ'};
+      if (counts.length !== 1 || amounts.length !== 1) throw new Error(`Invalid ${label} cells for ${id}`);
+      const validCount = /^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(countText);
+      const validAmount = /^(?:\d+|\d{1,3}(?:,\d{3})+)đ$/.test(amount);
+      if ((!validCount && !(allowIncomplete && countText === '')) ||
+          (!validAmount && !(allowIncomplete && amount === ''))) throw new Error(`Invalid ${label} payout for ${id}`);
+      const count = validCount ? Number(countText.replace(/,/g,'')) : null;
+      const amountValue = validAmount ? Number(amount.slice(0,-1).replace(/,/g,'')) : null;
+      if (count !== null && (!Number.isSafeInteger(count) || count < 0)) throw new Error(`Invalid count for ${id}`);
+      if (amountValue !== null && (!Number.isSafeInteger(amountValue) || amountValue < 0)) throw new Error(`Invalid amount for ${id}`);
+      prizes[key] = {count, amount: amountValue === null ? null : amountValue.toLocaleString('en-US')+'đ'};
     }
     seenIds.add(id); seenDates.add(date);
     draws.push({id, record: {date,numbers:numbers.slice(0,6),bonus:numbers[6],prizes}});
@@ -59,11 +61,11 @@ function parseDraws(html) {
   return draws;
 }
 
-async function fetchArchive(slug) {
+async function fetchArchive(slug, options) {
   if (!validSlug(slug)) throw new Error('Invalid requested date: ' + slug);
   const url = `https://www.minhngoc.net.vn/ket-qua-xo-so/dien-toan-vietlott/power-6x55/${slug}.html`;
   const res = await axios.get(url, {timeout:20000});
-  return parseDraws(res.data);
+  return parseDraws(res.data, options);
 }
 
 function selectDraw(draws, slug) {

@@ -42,3 +42,14 @@ test('update does not duplicate or relabel previous draw',()=>{
   assert.deepEqual(updateRecords([a],b),[b,a]);
   assert.throws(()=>updateRecords([b],{...b,bonus:'01'}),/Conflicting/);
 });
+test('incomplete archived payouts need an independently checked correction',()=>{
+  const {applyCorrection}=require('./rebuildHistory');
+  const h=block('00098','17/03/2018',['03','14','28','35','50','52','29'],'')
+    .replaceAll('>0<','><').replaceAll('>10<','><').replaceAll('>1,114<','><').replaceAll('>23,033<','><')
+    .replace('4,866,377,150đ','');
+  assert.throws(()=>parseDraws(h),/Invalid/);
+  const row=parseDraws(h,{allowIncomplete:true})[0];
+  assert.equal(row.record.prizes.jackpot1.count,null);
+  assert.equal(applyCorrection(row).prizes.jackpot1.amount,'321,738,459,600đ');
+  assert.throws(()=>applyCorrection({...row,id:'12345'}),/Missing/);
+});
