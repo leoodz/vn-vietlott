@@ -1,0 +1,21 @@
+{
+  "00098": {
+    "record": {
+      "date": "17-03-2018",
+      "numbers": ["03","14","28","35","50","52"],
+      "bonus": "29",
+      "prizes": {
+        "jackpot1": {"count":0,"amount":"321,738,459,600đ"},
+        "jackpot2": {"count":0,"amount":"5,415,384,400đ"},
+        "giai_nhat": {"count":35,"amount":"40,000,000đ"},
+        "giai_nhi": {"count":1179,"amount":"500,000đ"},
+        "giai_ba": {"count":26349,"amount":"50,000đ"}
+      }
+    },
+    "sources": [
+      "https://kqxs.net/kqxs-ket-qua-power-655-ky-00098",
+      "https://www.ketquadientoan.com/ket-qua-xo-so-dien-toan-power-655/17-03-2018.html",
+      "https://ketqua.vn/xo-so-vietlott/power-655/24-03-2018"
+    ]
+  }
+}

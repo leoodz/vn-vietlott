@@ -27,15 +27,15 @@
 ```text
 .
 ├── scripts/
-│ └── scrapeToday.js # Lấy kết quả quay thưởng mới nhất
-├── backfill.js # Lấy toàn bộ dữ liệu lịch sử
+│ ├── scrapeToday.js # Xác minh và lấy kết quả theo ngày quay
+│ ├── updateDaily.js # Cập nhật tập dữ liệu
+│ ├── rebuildHistory.js # Tạo bản lịch sử đề xuất từ kho lưu trữ
+│ └── scrapeToday.test.js # Kiểm thử parser
 ├── .github/
 │ └── workflows/
-│ ├── backfill.yml # (Tuỳ chọn) Tự động backfill qua GitHub Actions
 │ └── update-daily.yml # Cập nhật định kỳ vào T3/T5/T7
 ├── results/
 │ └── power6x55.json # File chứa kết quả xổ số
-├── package.json # Danh sách dependencies
 └── README.md # Tài liệu dự án
 ```
 
@@ -52,12 +52,21 @@ cd vn-vietlott
 2. Cài đặt dependencies
 ```bash
 npm install axios cheerio
+node --test scripts/scrapeToday.test.js
 ```
+
+### Tạo lại lịch sử (không ghi đè dữ liệu công khai)
+
+```bash
+node scripts/rebuildHistory.js 19-12-2026 candidate.json /tmp/power-cache
+```
+Thay ngày ví dụ bằng ngày quay đã công bố mới nhất. Script kiểm tra mã kỳ quay liên tục, các kỳ trùng giữa trang và ngày quay thực tế; chỉ ghi file mới nếu mọi kiểm tra đều đạt. Thư mục cache tùy chọn giúp chạy lại nếu mất kết nối. Nếu kho lưu trữ thiếu số liệu, chỉ cho phép bổ sung từ nguồn độc lập đã kiểm chứng trong `scripts/archiveCorrections.json`; thiếu dữ liệu chưa đối chiếu sẽ dừng rebuild. So sánh bản đề xuất với dữ liệu cũ trước khi thay thế. Tác vụ hằng ngày sử dụng kỳ hoàn chỉnh mới nhất theo ngày quay thực tế (không đổi ngày nếu chạy trễ); kỳ đã tồn tại không được ghi thêm.
+
 
 🤖 GitHub Actions
 Workflow tự động (update-daily.yml) đã được cấu hình để chạy vào:
 
-Thứ Ba, Năm, Bảy lúc 11:10 UTC (~18:10 GMT+7)
+Thứ Ba, Năm, Bảy lúc 11:35 UTC (18:35 GMT+7)
 
 Bạn chỉ cần push code lên GitHub, mọi thứ sẽ chạy tự động.
 
