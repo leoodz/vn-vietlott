@@ -25,25 +25,11 @@ jobs:
       - name: Install dependencies
         run: npm install axios cheerio
 
+      - name: Test parser
+        run: node --test scripts/scrapeToday.test.js
+
       - name: Scrape latest draw
-        run: |
-          node -e "
-            const fs = require('fs'), path = require('path');
-            const backfill = require('./scripts/scrapeToday');
-            backfill()
-              .then(o => {
-                const dir = path.join(process.cwd(),'results');
-                if (!fs.existsSync(dir)) fs.mkdirSync(dir);
-                const file = path.join(dir,'power6x55.json');
-                const prev = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file)) : [];
-                if (!prev.find(e=>e.date===o.date)) {
-                  prev.push(o);
-                  fs.writeFileSync(file, JSON.stringify(prev,null,2));
-                  console.log('✅ Saved draw', o.date);
-                } else console.log('ℹ️ Draw already exists', o.date);
-              })
-              .catch(err => { console.error('❗Error scraping:', err); process.exit(1); });
-          "
+        run: node scripts/updateDaily.js
 
       - name: Commit & push
         run: |
